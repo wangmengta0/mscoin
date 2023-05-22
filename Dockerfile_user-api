@@ -4,7 +4,7 @@ COPY . ./
 RUN go env -w GO111MODULE=on
 RUN go env -w GOPROXY=https://goproxy.cn,direct
 RUN go mod download
-RUN CGO_ENABLED=0 GOOS=linux go build  -o /user-api user-api/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build  -o /user-api ucenter-api/main.go
 FROM registry.cn-hangzhou.aliyuncs.com/mszlu-gcrio/distroless_base-debian11 AS build-release-stage
 WORKDIR /
 COPY --from=build-stage /user-api /user-api
