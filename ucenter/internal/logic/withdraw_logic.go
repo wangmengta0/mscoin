@@ -154,6 +154,6 @@ func NewWithdrawLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Withdraw
 		memberDomain:        domain.NewMemberDomain(svcCtx.Db),
 		transaction:         tran.NewTransaction(svcCtx.Db.Conn),
 		memberWalletDomain:  domain.NewMemberWalletDomain(svcCtx.Db, svcCtx.MarketRpc, svcCtx.Cache),
-		withdrawDomain:      domain.NewWithdrawDomain(svcCtx.Db, svcCtx.MarketRpc),
+		withdrawDomain:      domain.NewWithdrawDomain(svcCtx.Db, svcCtx.MarketRpc, svcCtx.BitcoinAddress),
 	}
 }

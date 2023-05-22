@@ -9,11 +9,12 @@ import (
 )
 
 type ServiceContext struct {
-	Config      config.Config
-	MongoClient *database.MongoClient
-	KafkaClient *database.KafkaClient
-	Cache       cache.Cache
-	AssetRpc    ucclient.Asset
+	Config         config.Config
+	MongoClient    *database.MongoClient
+	KafkaClient    *database.KafkaClient
+	Cache          cache.Cache
+	AssetRpc       ucclient.Asset
+	BitCoinAddress string
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -26,10 +27,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		nil,
 		func(o *cache.Options) {})
 	return &ServiceContext{
-		Config:      c,
-		MongoClient: database.ConnectMongo(c.Mongo),
-		KafkaClient: client,
-		Cache:       redisCache,
-		AssetRpc:    ucclient.NewAsset(zrpc.MustNewClient(c.UCenterRpc)),
+		Config:         c,
+		MongoClient:    database.ConnectMongo(c.Mongo),
+		KafkaClient:    client,
+		Cache:          redisCache,
+		AssetRpc:       ucclient.NewAsset(zrpc.MustNewClient(c.UCenterRpc)),
+		BitCoinAddress: c.Bitcoin.Address,
 	}
 }

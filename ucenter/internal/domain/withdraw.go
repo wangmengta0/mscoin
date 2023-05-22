@@ -19,6 +19,7 @@ type WithdrawDomain struct {
 	withdrawRecordRepo repo.WithdrawRecordRepo
 	memberWalletDomain *MemberWalletDomain
 	marketRpc          mclient.Market
+	BitCoinAddress     string
 }
 
 func (d *WithdrawDomain) SaveRecord(ctx context.Context, wr *model.WithdrawRecord) error {
@@ -56,8 +57,12 @@ func (d *WithdrawDomain) btcTransaction(
 	address string,
 	toAddress string,
 	totalAmount, arrivedAmount float64) (string, error) {
+	b := &btc.BTC{
+		ApiUrl: d.BitCoinAddress,
+		Auth:   "Basic Yml0Y29pbjoxMjM0NTY=",
+	}
 	//2. 查询账户地址的UTXO
-	listUnspentResults, err := btc.ListUnspent(0, 999999, []string{address})
+	listUnspentResults, err := b.ListUnspent(0, 999999, []string{address})
 	if err != nil {
 		return "", err
 	}
@@ -84,17 +89,17 @@ func (d *WithdrawDomain) btcTransaction(
 	//1 - 0.9 -0.095 = 0.1-0.095
 	twoOutput[address] = op.SubFloor(utxoAmount, totalAmount, 10)
 	outpus = append(outpus, oneOutput, twoOutput)
-	hexId, err := btc.CreateRawTransaction(inputs, outpus)
+	hexId, err := b.CreateRawTransaction(inputs, outpus)
 	if err != nil {
 		return "", err
 	}
 	//5. 签名
-	sign, err := btc.SignRawTransactionWithWallet(hexId)
+	sign, err := b.SignRawTransactionWithWallet(hexId)
 	if err != nil {
 		return "", err
 	}
 	//6. 发送交易到BTC网络
-	txId, err := btc.SendRawTransaction(sign.Hex)
+	txId, err := b.SendRawTransaction(sign.Hex)
 	if err != nil {
 		return "", err
 	}
@@ -123,10 +128,14 @@ func (d *WithdrawDomain) RecordList(
 	return voList, total, err
 }
 
-func NewWithdrawDomain(db *msdb.MsDB, marketRpc mclient.Market) *WithdrawDomain {
+func NewWithdrawDomain(
+	db *msdb.MsDB,
+	marketRpc mclient.Market,
+	BitCoinAddress string) *WithdrawDomain {
 	return &WithdrawDomain{
 		withdrawRecordRepo: dao.NewWithdrawRecordDao(db),
 		memberWalletDomain: NewMemberWalletDomain(db, nil, nil),
 		marketRpc:          marketRpc,
+		BitCoinAddress:     BitCoinAddress,
 	}
 }

@@ -58,7 +58,7 @@ func (t *Task) Run() {
 	})
 	//十分钟生成一个区块
 	t.s.Every(10).Minute().Do(func() {
-		logic.NewBitCoin(t.ctx.Cache, t.ctx.AssetRpc, t.ctx.MongoClient, t.ctx.KafkaClient).Do()
+		logic.NewBitCoin(t.ctx.Cache, t.ctx.AssetRpc, t.ctx.MongoClient, t.ctx.KafkaClient).Do(t.ctx.BitCoinAddress)
 	})
 }
 

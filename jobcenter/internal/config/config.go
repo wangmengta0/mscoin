@@ -13,4 +13,5 @@ type Config struct {
 	Kafka      database.KafkaConfig
 	CacheRedis cache.CacheConf
 	UCenterRpc zrpc.RpcClientConf
+	Bitcoin    logic.BitCoinConfig
 }

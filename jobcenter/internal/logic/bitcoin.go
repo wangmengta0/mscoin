@@ -14,6 +14,9 @@ import (
 	"sync"
 )
 
+type BitCoinConfig struct {
+	Address string
+}
 type BitCoin struct {
 	wg            sync.WaitGroup
 	ch            cache.Cache
@@ -23,14 +26,14 @@ type BitCoin struct {
 }
 
 // Do 扫描BTC交易 查找符合系统address的交易 进行存储
-func (b *BitCoin) Do() {
+func (b *BitCoin) Do(address string) {
 	b.wg.Add(1)
-	go b.ScanTx()
+	go b.ScanTx(address)
 	b.wg.Wait()
 
 }
 
-func (b *BitCoin) ScanTx() {
+func (b *BitCoin) ScanTx(btcAddress string) {
 	//1. redis查询是否有记录区块，获取到已处理的区块高度 dealBlocks
 	var dealBlocksStr string
 	b.ch.Get("BTC::TX", &dealBlocksStr)
@@ -41,7 +44,7 @@ func (b *BitCoin) ScanTx() {
 		dealBlocks = tools.ToInt64(dealBlocksStr)
 	}
 	//2. 根据getmininginfo获取到现在的区块高度 currentBlocks
-	currentBlocks, err := b.getMiningInfo()
+	currentBlocks, err := b.getMiningInfo(btcAddress)
 	if err != nil {
 		log.Println(err)
 		b.wg.Done()
@@ -66,14 +69,14 @@ func (b *BitCoin) ScanTx() {
 	addressList := address.List
 	//5. 循环 根据getblockhash 获取 blockhash
 	for i := currentBlocks; i > dealBlocks; i-- {
-		blockHash, err := b.getBlockHash(i)
+		blockHash, err := b.getBlockHash(i, btcAddress)
 		if err != nil {
 			log.Println(err)
 			b.wg.Done()
 			continue
 		}
 		//6. 通过getblock 获取 交易id列表
-		txIdList, err := b.getBlock(blockHash)
+		txIdList, err := b.getBlock(blockHash, btcAddress)
 		if err != nil {
 			log.Println(err)
 			b.wg.Done()
@@ -81,7 +84,7 @@ func (b *BitCoin) ScanTx() {
 		}
 		//7. 循环交易id列表 获取到交易详情 得到 vout内容
 		for _, txId := range txIdList {
-			txResult, err := b.getRawTransaction(txId)
+			txResult, err := b.getRawTransaction(txId, btcAddress)
 			if err != nil {
 				log.Println(err)
 				b.wg.Done()
@@ -93,7 +96,7 @@ func (b *BitCoin) ScanTx() {
 				if vin.Txid == "" {
 					continue
 				}
-				inputTx, err := b.getRawTransaction(vin.Txid)
+				inputTx, err := b.getRawTransaction(vin.Txid, btcAddress)
 				if err != nil {
 					log.Println(err)
 					b.wg.Done()
@@ -167,7 +170,7 @@ type MiningInfo struct {
 	Warnings      string  `json:"warnings"`
 }
 
-func (b *BitCoin) getMiningInfo() (int64, error) {
+func (b *BitCoin) getMiningInfo(addr string) (int64, error) {
 	//{
 	//    "jsonrpc": "1.0",
 	//    "method": "getmininginfo",
@@ -181,7 +184,7 @@ func (b *BitCoin) getMiningInfo() (int64, error) {
 	params["id"] = "mscoin"
 	headers := make(map[string]string)
 	headers["Authorization"] = "Basic Yml0Y29pbjoxMjM0NTY="
-	bytes, err := tools.PostWithHeader("http://127.0.0.1:18332", params, headers, "")
+	bytes, err := tools.PostWithHeader(addr, params, headers, "")
 	if err != nil {
 		return 0, err
 	}
@@ -199,7 +202,7 @@ type BlockHashResult struct {
 	Result string `json:"result"`
 }
 
-func (b *BitCoin) getBlockHash(height int64) (string, error) {
+func (b *BitCoin) getBlockHash(height int64, addr string) (string, error) {
 	params := make(map[string]any)
 	params["jsonrpc"] = "1.0"
 	params["method"] = "getblockhash"
@@ -207,7 +210,7 @@ func (b *BitCoin) getBlockHash(height int64) (string, error) {
 	params["id"] = "mscoin"
 	headers := make(map[string]string)
 	headers["Authorization"] = "Basic Yml0Y29pbjoxMjM0NTY="
-	bytes, err := tools.PostWithHeader("http://127.0.0.1:18332", params, headers, "")
+	bytes, err := tools.PostWithHeader(addr, params, headers, "")
 	if err != nil {
 		return "", err
 	}
@@ -230,7 +233,7 @@ type BlockSimple struct {
 	Time int64    `json:"time"`
 }
 
-func (b *BitCoin) getBlock(blockHash string) ([]string, error) {
+func (b *BitCoin) getBlock(blockHash, addr string) ([]string, error) {
 	params := make(map[string]any)
 	params["jsonrpc"] = "1.0"
 	params["method"] = "getblock"
@@ -238,7 +241,7 @@ func (b *BitCoin) getBlock(blockHash string) ([]string, error) {
 	params["id"] = "mscoin"
 	headers := make(map[string]string)
 	headers["Authorization"] = "Basic Yml0Y29pbjoxMjM0NTY="
-	bytes, err := tools.PostWithHeader("http://127.0.0.1:18332", params, headers, "")
+	bytes, err := tools.PostWithHeader(addr, params, headers, "")
 	if err != nil {
 		return nil, err
 	}
@@ -292,7 +295,7 @@ type ScriptPubKey struct {
 	Type    string `json:"type"`
 }
 
-func (b *BitCoin) getRawTransaction(txId string) (*RawTransaction, error) {
+func (b *BitCoin) getRawTransaction(txId, addr string) (*RawTransaction, error) {
 	params := make(map[string]any)
 	params["jsonrpc"] = "1.0"
 	params["method"] = "getrawtransaction"
@@ -300,7 +303,7 @@ func (b *BitCoin) getRawTransaction(txId string) (*RawTransaction, error) {
 	params["id"] = "mscoin"
 	headers := make(map[string]string)
 	headers["Authorization"] = "Basic Yml0Y29pbjoxMjM0NTY="
-	bytes, err := tools.PostWithHeader("http://127.0.0.1:18332", params, headers, "")
+	bytes, err := tools.PostWithHeader(addr, params, headers, "")
 	if err != nil {
 		return nil, err
 	}
