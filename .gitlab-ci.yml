@@ -1,6 +1,16 @@
 stages:
   - build
   - deploy
+variables:
+  GOPATH: ${CI_PROJECT_DIR}/.go
+  GOMODCACHE: ${CI_PROJECT_DIR}/.go/pkg/mod
+  GOCACHE: ${CI_PROJECT_DIR}/.go/.cache/go-build
+  GOLANGCI_LINT_CACHE: ${CI_PROJECT_DIR}/.go/.cache/golangci-lint
+.go_cache:
+  cache:
+    key: go-cache-${CI_PROJECT_PATH_SLUG}
+    paths:
+      - .go
 ########################### build阶段 ###########################
 build_image:
   image:  mszlu/kaniko-project-executor:v1.9.0-debug
