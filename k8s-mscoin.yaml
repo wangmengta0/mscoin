@@ -234,14 +234,23 @@ spec:
       http:
         paths:
         - path: /exchange
+          pathType: Prefix
           backend:
-            serviceName: mscoin-exchange-api-service
-            servicePort: 8890
+            service:
+              name: mscoin-exchange-api-service
+              port:
+                number: 8890
         - path: /market
+          pathType: Prefix
           backend:
-            serviceName: mscoin-market-api-service
-            servicePort: 8889
+            service:
+              name: mscoin-market-api-service
+              port:
+                number: 8889
         - path: /uc
+          pathType: Prefix
           backend:
-            serviceName: mscoin-user-api-service
-            servicePort: 8888
+            service:
+              name: mscoin-user-api-service
+              port:
+                number: 8888
