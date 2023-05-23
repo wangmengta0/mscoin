@@ -36,7 +36,7 @@ variables:
 #    - echo "jobcenter上传harbor"
 ########################### deploy阶段 ###########################
 deploy_image:
-  image:  bitnami/kubectl:1.24
+  image:  registry.cn-hangzhou.aliyuncs.com/mszlu/kubectl:1.24
   stage: deploy
   tags:
     - k8s
