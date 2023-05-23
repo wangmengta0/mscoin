@@ -8,6 +8,6 @@ RUN CGO_ENABLED=0 GOOS=linux go build  -o /exchange-api exchange-api/main.go
 FROM registry.cn-hangzhou.aliyuncs.com/mszlu-gcrio/distroless_base-debian11 AS build-release-stage
 WORKDIR /
 COPY --from=build-stage /exchange-api /exchange-api
-EXPOSE 8083
+EXPOSE 8890
 USER nonroot:nonroot
 ENTRYPOINT ["/exchange-api -f etc/conf-prod.yaml"]

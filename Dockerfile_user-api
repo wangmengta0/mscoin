@@ -8,6 +8,6 @@ RUN CGO_ENABLED=0 GOOS=linux go build  -o /user-api ucenter-api/main.go
 FROM registry.cn-hangzhou.aliyuncs.com/mszlu-gcrio/distroless_base-debian11 AS build-release-stage
 WORKDIR /
 COPY --from=build-stage /user-api /user-api
-EXPOSE 8083
+EXPOSE 8888
 USER nonroot:nonroot
 ENTRYPOINT ["/user-api -f etc/conf-prod.yaml"]
