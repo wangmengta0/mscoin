@@ -3,7 +3,7 @@ Okx:
   SecretKey: "004148A48D9335E147963C6F5B9C4E63"
   Pass: "Mszlu!@#$56789"
   Host: "https://www.okx.com"
-  Proxy: ""
+  Proxy: "http://mscoin-proxy-hs.mscoin.svc.cluster.local"
 Mongo:
   Url: "mongodb://mscoin-mongo-hs.mscoin.svc.cluster.local:27017"
   Username: "root"

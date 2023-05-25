@@ -213,6 +213,33 @@ spec:
           imagePullPolicy: Always
 ---
 apiVersion: v1
+kind: Endpoints
+metadata:
+  name: mscoin-proxy-endpoint
+  namespace: mscoin
+  labels:
+    app: proxy
+subsets:
+  - addresses:
+      - ip: 192.168.200.1
+    ports:
+      - port: 10809
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mscoin-proxy-hs
+  namespace: mscoin
+spec:
+  selector:
+    app: proxy
+  clusterIP: None
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 10809
+---
+apiVersion: v1
 kind: Service
 metadata:
   name: mscoin-exchange-api-service
@@ -269,6 +296,13 @@ spec:
                 port:
                   number: 8890
           - path: /market
+            pathType: Prefix
+            backend:
+              service:
+                name: mscoin-market-api-service
+                port:
+                  number: 8889
+          - path: /socket.io
             pathType: Prefix
             backend:
               service:
