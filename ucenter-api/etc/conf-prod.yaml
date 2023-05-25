@@ -13,4 +13,4 @@ MarketRpc:
     Key: market.rpc
 JWT:
   AccessSecret: "!@#$mscoin"
-  AccessExpire:
+  AccessExpire: 604800

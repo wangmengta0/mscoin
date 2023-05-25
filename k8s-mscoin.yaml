@@ -184,6 +184,34 @@ spec:
             - containerPort: 8888
               protocol: TCP
 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mscoin-jobcenter-deployment
+  namespace: mscoin
+  labels:
+    app: jobcenter
+spec:
+  selector:
+    matchLabels:
+      app: jobcenter
+  replicas: 1
+  minReadySeconds: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: jobcenter
+    spec:
+      containers:
+        - image: testharbor.com/mscoin/jobcenter:{VERSION}
+          name: jobcenter
+          imagePullPolicy: Always
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -233,24 +261,24 @@ spec:
     - host: mscoin.test.com
       http:
         paths:
-        - path: /exchange
-          pathType: Prefix
-          backend:
-            service:
-              name: mscoin-exchange-api-service
-              port:
-                number: 8890
-        - path: /market
-          pathType: Prefix
-          backend:
-            service:
-              name: mscoin-market-api-service
-              port:
-                number: 8889
-        - path: /uc
-          pathType: Prefix
-          backend:
-            service:
-              name: mscoin-user-api-service
-              port:
-                number: 8888
+          - path: /exchange
+            pathType: Prefix
+            backend:
+              service:
+                name: mscoin-exchange-api-service
+                port:
+                  number: 8890
+          - path: /market
+            pathType: Prefix
+            backend:
+              service:
+                name: mscoin-market-api-service
+                port:
+                  number: 8889
+          - path: /uc
+            pathType: Prefix
+            backend:
+              service:
+                name: mscoin-user-api-service
+                port:
+                  number: 8888
