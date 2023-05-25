@@ -8,6 +8,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build  -o /market market/main.go
 FROM registry.cn-hangzhou.aliyuncs.com/mszlu-gcrio/distroless_base-debian11 AS build-release-stage
 WORKDIR /
 COPY --from=build-stage /market /market
+COPY --from=build-stage /app/market/etc/conf-prod.yaml /etc/conf.yaml
 EXPOSE 8082
 USER nonroot:nonroot
-ENTRYPOINT ["/market -f etc/conf-prod.yaml"]
+ENTRYPOINT ["/market"]
