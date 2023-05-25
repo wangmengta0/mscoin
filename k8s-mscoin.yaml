@@ -146,7 +146,7 @@ spec:
         app: user
     spec:
       containers:
-        - image: testharbor.com/mscoin/user:{VERSION}
+        - image: testharbor.com/mscoin/ucenter:{VERSION}
           name: market
           imagePullPolicy: Always
           ports:
@@ -177,7 +177,7 @@ spec:
         app: user-api
     spec:
       containers:
-        - image: testharbor.com/mscoin/user-api:{VERSION}
+        - image: testharbor.com/mscoin/ucenter-api:{VERSION}
           name: user-api
           imagePullPolicy: Always
           ports:

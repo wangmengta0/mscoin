@@ -9,7 +9,7 @@ UCenterRpc:
 MarketRpc:
   Etcd:
     Hosts:
-      - mscoin-etcd3-hs.mscoin.svc.cluster.local604800:2379
+      - mscoin-etcd3-hs.mscoin.svc.cluster.local:2379
     Key: market.rpc
 JWT:
   AccessSecret: "!@#$mscoin"
