@@ -21,5 +21,6 @@ UCenterRpc:
     Hosts:
       - mscoin-etcd3-hs.mscoin.svc.cluster.local:2379
     Key: ucenter.rpc
+  NonBlock: true
 Bitcoin:
   Address: http://mscoin-bitcoin-hs.mscoin.svc.cluster.local:18332
