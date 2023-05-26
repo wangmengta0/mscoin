@@ -26,14 +26,14 @@ build_image:
 #    - echo "ucenter-api上传harbor"
 #    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile_market" --destination "testharbor.com/mscoin/market:${CI_COMMIT_SHA}" --skip-tls-verify
 #    - echo "market上传harbor"
-#    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile_market-api" --destination "testharbor.com/mscoin/market-api:${CI_COMMIT_SHA}" --skip-tls-verify
-#    - echo "market-api上传harbor"
+    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile_market-api" --destination "testharbor.com/mscoin/market-api:${CI_COMMIT_SHA}" --skip-tls-verify
+    - echo "market-api上传harbor"
 #    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile_exchange" --destination "testharbor.com/mscoin/exchange:${CI_COMMIT_SHA}" --skip-tls-verify
 #    - echo "exchange上传harbor"
 #    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile_exchange-api" --destination "testharbor.com/mscoin/exchange-api:${CI_COMMIT_SHA}" --skip-tls-verify
 #    - echo "exchange-api上传harbor"
-    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile_jobcenter" --destination "testharbor.com/mscoin/jobcenter:${CI_COMMIT_SHA}" --skip-tls-verify
-    - echo "jobcenter上传harbor"
+#    - /kaniko/executor --context "${CI_PROJECT_DIR}" --dockerfile "${CI_PROJECT_DIR}/Dockerfile_jobcenter" --destination "testharbor.com/mscoin/jobcenter:${CI_COMMIT_SHA}" --skip-tls-verify
+#    - echo "jobcenter上传harbor"
 ########################### deploy阶段 ###########################
 deploy_image:
   image:  registry.cn-hangzhou.aliyuncs.com/mszlu/kubectl:1.24
@@ -42,5 +42,5 @@ deploy_image:
     - k8s
   script:
     - echo "开始部署mscoin"
-#    - sed -i "s#{VERSION}#${CI_COMMIT_SHA}#g" ./k8s-mscoin.yaml
-#    - kubectl apply -f ./k8s-mscoin.yaml -n mscoin
+    - sed -i "s#{VERSION}#${CI_COMMIT_SHA}#g" ./k8s-mscoin.yaml
+    - kubectl apply -f ./k8s-mscoin.yaml -n mscoin
