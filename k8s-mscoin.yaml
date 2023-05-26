@@ -215,10 +215,8 @@ spec:
 apiVersion: v1
 kind: Endpoints
 metadata:
-  name: mscoin-proxy-endpoint
+  name: mscoin-proxy-hs
   namespace: mscoin
-  labels:
-    app: proxy
 subsets:
   - addresses:
       - ip: 192.168.200.1
@@ -231,12 +229,10 @@ metadata:
   name: mscoin-proxy-hs
   namespace: mscoin
 spec:
-  selector:
-    app: proxy
   clusterIP: None
   type: ClusterIP
   ports:
-    - port: 80
+    - port: 10809
       targetPort: 10809
 ---
 apiVersion: v1
