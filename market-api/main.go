@@ -31,7 +31,7 @@ func main() {
 		//rest.WithRouter(自定义的路由实现) zero框架就会走你的路由
 		rest.WithCustomCors(func(header http.Header) {
 			header.Set("Access-Control-Allow-Headers", "DNT,X-Mx-ReqToken,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Authorization,token,x-auth-token")
-		}, nil, "http://localhost:8080"))
+		}, nil, "*"))
 	defer server.Stop()
 
 	ctx := svc.NewServiceContext(c, wsServer)
