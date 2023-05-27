@@ -39,6 +39,6 @@ deploy_image:
   tags:
     - k8s
   script:
-    - echo "开始部署mscoin"
+    - echo "开始部署mscoin k8s"
     - sed -i "s#{VERSION}#${CI_COMMIT_SHA}#g" ./k8s-mscoin.yaml
     - kubectl apply -f ./k8s-mscoin.yaml -n mscoin
