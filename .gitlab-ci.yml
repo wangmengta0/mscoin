@@ -1,19 +1,17 @@
 stages:
   - build
   - deploy
-.go_cache:
-  variables:
-    GOPATH: ${CI_PROJECT_DIR}/.go
-  before_script:
-    - mkdir -p .go
-  cache:
+variables:
+  GOPATH: ${CI_PROJECT_DIR}/.go
+before_script:
+  - mkdir -p .go
+.cache:
     key: ${CI_JOB_NAME}
     paths:
       - .go/pkg/mod/
 ########################### build阶段 ###########################
 build_image:
   image:  registry.cn-hangzhou.aliyuncs.com/mszlu/kaniko-project-executor:v1.9.0-debug
-  extends: .go-cache
   stage: build
   tags:
     - k8s
